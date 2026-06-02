@@ -11,7 +11,15 @@ export default function IncidentIndexMapPage({ incidents }) {
   const [windData, setWindData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [selectedPoint, setSelectedPoint] = useState(null);
-
+  const [showAirQualityLevel, setShowAirQualityLevel] = useState(true);
+  const [showAqiColor, setShowAqiColor] = useState(true);
+  const [showWind, setShowWind] = useState(true);
+  const [showTickForecast, setShowTickForecast] = useState(false);
+  const [tickForecast, setTickForecast] = useState([]);
+  const [selectedHour, setSelectedHour] = useState(12);
+  const [selectedDateIndex, setSelectedDateIndex] = useState(0);
+  const [loadingForecast, setLoadingForecast] = useState(false);
+  const [mapScale, setMapScale] = useState(100); //стандартный размер
   // Функция удаления инцидента
   const deleteIncident = async (incidentId, event) => {
     if (event) event.stopPropagation();
@@ -65,6 +73,9 @@ export default function IncidentIndexMapPage({ incidents }) {
         longitude: lon
       });
 
+      setShowTickForecast(false);
+      setTickForecast([]);
+
       setWindData({
         direction: weatherData.current_weather?.winddirection || weatherData.hourly?.winddirection_10m?.[0] || 0,
         speed: weatherData.current_weather?.windspeed || weatherData.hourly?.windspeed_10m?.[0] || 0
@@ -87,6 +98,26 @@ export default function IncidentIndexMapPage({ incidents }) {
       setWindData(null);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchTickForecast = async (lat, lon) => {
+    setLoadingForecast(true);
+    setShowTickForecast(true);
+    try {
+      const response = await fetch(`/tick-forecast/${lat}/${lon}`);
+      const data = await response.json();
+      if (data.success) {
+        setTickForecast(data.data);
+      } else {
+        console.error('API вернул ошибку:', data.message);
+        setTickForecast([]);
+      }
+    } catch (error) {
+      console.error('Ошибка загрузки прогноза клещей:', error);
+      setTickForecast([]);
+    } finally {
+      setLoadingForecast(false);
     }
   };
 
@@ -174,7 +205,7 @@ export default function IncidentIndexMapPage({ incidents }) {
                   onmouseover="this.style.transform='scale(1.02)'"
                   onmouseout="this.style.transform='scale(1)'"
                 >
-                  🌍 Качество воздуха
+                  Качество воздуха
                 </button>
                 <button
                   id="delete-incident-btn-${incident.id}"
@@ -254,14 +285,14 @@ export default function IncidentIndexMapPage({ incidents }) {
       if (map.current) map.current.remove();
     };
   }, [incidents]);
-
+  
   // Функции для отображения AQI и ветра
   const getAQIColor = (pm25) => {
     if (!pm25) return '#999';
-    if (pm25 <= 12) return '#00e400';
-    if (pm25 <= 35.4) return '#ffff00';
-    if (pm25 <= 55.4) return '#ff7e00';
-    return '#ff0000';
+    if (pm25 <= 12) return '#08c708';
+    if (pm25 <= 35.4) return '#d1d109';
+    if (pm25 <= 55.4) return '#db6d00';
+    return '#c20303';
   };
 
   const getWindDirection = (degrees) => {
@@ -271,15 +302,35 @@ export default function IncidentIndexMapPage({ incidents }) {
 
   const getAirQualityLevel = (pm25) => {
     if (!pm25) return 'Нет данных';
-    if (pm25 <= 12) return 'Хорошо';
-    if (pm25 <= 35.4) return 'Удовлетворительно';
-    if (pm25 <= 55.4) return 'Умеренно';
-    return 'Неблагоприятно';
+    if (pm25 <= 12) return '';
+    if (pm25 <= 35.4) return '';
+    if (pm25 <= 55.4) return '';
+    return '';
   };
 
   return (
     <div style={{ position: 'relative', width: '100%', height: '100vh' }}>
-      <div ref={mapContainer} style={{ width: '100%', height: '100%' }} />
+      <div style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        overflow: 'auto',
+        background: '#f0f0f0'
+      }}>
+        <div
+          ref={mapContainer}
+          style={{
+            width: `${mapScale}%`,
+            height: `${mapScale}%`,
+            transition: 'width 0.2s ease, height 0.2s ease',
+            boxShadow: mapScale !== 100 ? '0 4px 12px rgba(0,0,0,0.15)' : 'none',
+            borderRadius: mapScale !== 100 ? '8px' : '0',
+            overflow: 'hidden'
+          }}
+        />
+      </div>
 
       {/* Инфопанель качества воздуха */}
       {(airQualityData || windData || loading) && (
@@ -305,7 +356,7 @@ export default function IncidentIndexMapPage({ incidents }) {
               fontSize: '14px',
               color: '#666'
             }}>
-              <strong style={{ color: '#333' }}>📍 Выбрано:</strong><br/>
+              <strong style={{ color: '#333' }}>📍 Выбрано:</strong><br />
               <span style={{ fontSize: '13px' }}>{selectedPoint.name}</span>
               {selectedPoint.address && (
                 <div style={{ fontSize: '12px', marginTop: '4px', color: '#888' }}>
@@ -321,44 +372,144 @@ export default function IncidentIndexMapPage({ incidents }) {
             </div>
           ) : (
             <>
-              <h3 style={{ margin: '0 0 10px 0', fontSize: '16px' }}>🌍 Качество воздуха</h3>
-
-              {airQualityData ? (
+              {showAirQualityLevel && (
                 <>
-                  <div style={{ marginBottom: '15px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span>PM2.5</span>
-                      <span style={{ fontWeight: 'bold', color: getAQIColor(airQualityData.pm25) }}>
-                        {airQualityData.pm25?.toFixed(1) || '—'} µg/m³
-                      </span>
+                  <h3 style={{ margin: '0 0 10px 0', fontSize: '16px' }}>Качество воздуха</h3>
+                  {airQualityData ? (
+                    <div style={{ marginBottom: '15px' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <span>PM2.5</span>
+                        <span style={{ fontWeight: 'bold', color: showAqiColor ? getAQIColor(airQualityData.pm25) : '#333' }}>
+                          {airQualityData.pm25?.toFixed(1) || '—'} µg/m³
+                        </span>
+                      </div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
+                        <span>PM10</span>
+                        <span>{airQualityData.pm10?.toFixed(1) || '—'} µg/m³</span>
+                      </div>
+                      <div style={{
+                        marginTop: '8px',
+                        padding: '4px 8px',
+                        borderRadius: '4px',
+                        backgroundColor: getAQIColor(airQualityData.pm25),
+                        color: airQualityData.pm25 <= 35.4 ? '#333' : 'white',
+                        textAlign: 'center',
+                        fontWeight: 'bold',
+                        fontSize: '12px'
+                      }}>
+                        {getAirQualityLevel(airQualityData.pm25)}
+                      </div>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
-                      <span>PM10</span>
-                      <span>{airQualityData.pm10?.toFixed(1) || '—'} µg/m³</span>
+                  ) : (
+                    <div style={{ marginBottom: '15px', textAlign: 'center', padding: '10px' }}>
+                      👆 <br />
                     </div>
-                    <div style={{
-                      marginTop: '8px',
-                      padding: '4px 8px',
-                      borderRadius: '4px',
-                      backgroundColor: getAQIColor(airQualityData.pm25),
-                      color: airQualityData.pm25 <= 35.4 ? '#333' : 'white',
-                      textAlign: 'center',
-                      fontWeight: 'bold',
-                      fontSize: '12px'
-                    }}>
-                      {getAirQualityLevel(airQualityData.pm25)}
-                    </div>
-                  </div>
+                  )}
                 </>
-              ) : (
-                <div style={{ color: '#999', marginBottom: '15px', textAlign: 'center', padding: '10px' }}>
-                  👆 Нажмите на карту или маркер<br/>для получения данных
+
+              )}
+
+              {selectedPoint && (
+                <button
+                  onClick={() => fetchTickForecast(selectedPoint.coordinates[1], selectedPoint.coordinates[0])}
+                  style={{
+                    padding: '6px 12px',
+                    background: '#af774c',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '6px',
+                    cursor: 'pointer',
+                    fontSize: '12px',
+                    marginTop: '8px',
+                    width: '100%'
+                  }}
+                >
+                  Прогноз активности клещей🕷️
+                </button>
+              )}
+              {showTickForecast && tickForecast.length > 0 && (
+                <div style={{
+                  marginTop: '15px',
+                  paddingTop: '15px',
+                  borderTop: '1px solid #e0e0e0'
+                }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+                    <h4 style={{ margin: 0, fontSize: '14px' }}>🕷️ Прогноз активности клещей</h4>
+                    <button
+                      onClick={() => setShowTickForecast(false)}
+                      style={{ background: 'none', border: 'none', fontSize: '16px', cursor: 'pointer' }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+
+                  {/* Мини-календарь */}
+                  <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '10px', marginBottom: '15px' }}>
+                    {tickForecast.map((day, idx) => (
+                      <div
+                        key={idx}
+                        onClick={() => setSelectedDateIndex(idx)}
+                        style={{
+                          minWidth: '60px',
+                          padding: '8px',
+                          textAlign: 'center',
+                          background: selectedDateIndex === idx ? '#af774c' : '#f5f5f5',
+                          color: selectedDateIndex === idx ? 'white' : '#333',
+                          borderRadius: '8px',
+                          cursor: 'pointer'
+                        }}
+                      >
+                        <div style={{ fontSize: '12px', fontWeight: 'bold' }}>{day.day_name?.slice(0, 3)}</div>
+                        <div style={{ fontSize: '11px' }}>{day.date?.slice(5)}</div>
+                        <div style={{ fontSize: '14px', fontWeight: 'bold' }}>{day.max_risk}%</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Ползунок по часам */}
+                  <div style={{ marginBottom: '15px' }}>
+                    <label style={{ fontSize: '12px', color: '#666' }}>Часы: {selectedHour}:00</label>
+                    <input
+                      type="range"
+                      min="8"
+                      max="21"
+                      value={selectedHour}
+                      onChange={(e) => setSelectedHour(parseInt(e.target.value))}
+                      style={{ width: '100%', marginTop: '8px' }}
+                    />
+                  </div>
+
+                  {/* Отображение риска */}
+                  {loadingForecast ? (
+                    <div style={{ textAlign: 'center', padding: '20px' }}>Загрузка...</div>
+                  ) : (
+                    (() => {
+                      const selectedDay = tickForecast[selectedDateIndex];
+                      const hourRisk = selectedDay?.risks?.find(r => r.hour === selectedHour);
+                      const riskValue = hourRisk?.risk || 0;
+                      const riskColor = riskValue < 30 ? '#4caf50' : riskValue < 60 ? '#ff9800' : '#f44336';
+
+                      return (
+                        <div>
+                          <div style={{ background: riskColor, borderRadius: '8px', padding: '12px', textAlign: 'center', color: 'white' }}>
+                            <div style={{ fontSize: '28px', fontWeight: 'bold' }}>{riskValue}%</div>
+                            <div style={{ fontSize: '12px' }}>риск активности клещей</div>
+                          </div>
+                          <div style={{ marginTop: '10px', fontSize: '12px', textAlign: 'center' }}>
+                            {riskValue < 30 && '✅ Низкий риск'}
+                            {riskValue >= 30 && riskValue < 60 && '⚠️ Умеренный риск'}
+                            {riskValue >= 60 && '🚨 Высокий риск - будьте осторожны!'}
+                          </div>
+                        </div>
+                      );
+                    })()
+                  )}
                 </div>
               )}
 
-              {windData && (
+              {showWind && windData && (
                 <div>
-                  <h3 style={{ margin: '0 0 10px 0', fontSize: '16px' }}>💨 Ветер</h3>
+                  <h3 style={{ margin: '0 0 10px 0', fontSize: '16px' }}>Ветер</h3>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                     <div style={{
                       width: '50px',
@@ -372,7 +523,7 @@ export default function IncidentIndexMapPage({ incidents }) {
                       borderRadius: '50%'
                     }}>
                       <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 4 L12 20 M12 4 L8 8 M12 4 L16 8" stroke="#4facfe" strokeWidth="2" strokeLinecap="round"/>
+                        <path d="M12 4 L12 20 M12 4 L8 8 M12 4 L16 8" stroke="#4facfe" strokeWidth="2" strokeLinecap="round" />
                       </svg>
                     </div>
                     <div>
@@ -386,12 +537,7 @@ export default function IncidentIndexMapPage({ incidents }) {
             </>
           )}
 
-          {!loading && !airQualityData && !windData && (
-            <div style={{ textAlign: 'center', color: '#999', padding: '20px' }}>
-              👆 Кликните по карте или маркеру<br/>
-              для просмотра данных
-            </div>
-          )}
+
         </div>
       )}
 
@@ -409,37 +555,83 @@ export default function IncidentIndexMapPage({ incidents }) {
       }}>
         <div style={{ fontWeight: 'bold', marginBottom: '8px' }}>📊 Качество воздуха (PM2.5)</div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '5px' }}>
-          <div style={{ width: '12px', height: '12px', background: '#00e400', borderRadius: '2px' }}></div>
+          <div style={{ width: '12px', height: '12px', background: '#00db00', borderRadius: '2px' }}></div>
           <span>Хорошо (0-12)</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '5px' }}>
-          <div style={{ width: '12px', height: '12px', background: '#ffff00', borderRadius: '2px' }}></div>
+          <div style={{ width: '12px', height: '12px', background: '#e8e800', borderRadius: '2px' }}></div>
           <span>Удовлетворительно (12-35)</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '5px' }}>
-          <div style={{ width: '12px', height: '12px', background: '#ff7e00', borderRadius: '2px' }}></div>
+          <div style={{ width: '12px', height: '12px', background: '#da6d00', borderRadius: '2px' }}></div>
           <span>Умеренно (35-55)</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <div style={{ width: '12px', height: '12px', background: '#ff0000', borderRadius: '2px' }}></div>
+          <div style={{ width: '12px', height: '12px', background: '#d90000', borderRadius: '2px' }}></div>
           <span>Неблагоприятно (55+)</span>
         </div>
       </div>
 
-      {/* Подсказка */}
       <div style={{
         position: 'absolute',
-        bottom: '20px',
+        top: '20px',
         left: '20px',
-        background: 'rgba(0,0,0,0.8)',
-        color: 'white',
-        borderRadius: '8px',
-        padding: '8px 12px',
-        fontSize: '12px',
+        background: 'rgba(255, 255, 255, 0.95)',
+        backdropFilter: 'blur(4px)',
+        borderRadius: '12px',
+        padding: '12px 16px',
+        boxShadow: '0 2px 12px rgba(0,0,0,0.15)',
         zIndex: 1000,
-        backdropFilter: 'blur(4px)'
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '13px',
+        minWidth: '180px'
       }}>
-        💡 Кликните по карте или маркеру для просмотра качества воздуха и ветра
+        <div style={{ fontWeight: 600, marginBottom: '10px', borderBottom: '1px solid #e0e0e0', paddingBottom: '6px' }}>
+          Настройки карты
+        </div>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={showAirQualityLevel}
+            onChange={(e) => setShowAirQualityLevel(e.target.checked)}
+          />
+          <span>📊 Уровень качества воздуха</span>
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={showAqiColor}
+            onChange={(e) => setShowAqiColor(e.target.checked)}
+          />
+          <span>🎨 Цветовая индикация AQI</span>
+        </label>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
+          <input
+            type="checkbox"
+            checked={showWind}
+            onChange={(e) => setShowWind(e.target.checked)}
+          />
+          <span>💨 Направление ветра</span>
+        </label>
+        {/* После чекбоксов, но до закрывающего div панели настроек */}
+        <div style={{ marginTop: '12px', paddingTop: '8px', borderTop: '1px solid #e0e0e0' }}>
+          <div style={{ fontSize: '12px', marginBottom: '8px', color: '#666' }}>
+            🔍 Масштаб карты: {mapScale}%
+          </div>
+          <input
+            type="range"
+            min="50"
+            max="150"
+            value={mapScale}
+            onChange={(e) => setMapScale(Number(e.target.value))}
+            style={{ width: '100%', cursor: 'pointer' }}
+          />
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '4px', fontSize: '10px', color: '#999' }}>
+            <span>Меньше</span>
+            <span>Стандарт</span>
+            <span>Больше</span>
+          </div>
+        </div>
       </div>
 
       {/* Кнопка добавления нового инцидента */}
@@ -451,7 +643,7 @@ export default function IncidentIndexMapPage({ incidents }) {
           left: '50%',
           transform: 'translateX(-50%)',
           padding: '12px 24px',
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          background: '#bd893a 100%',
           color: 'white',
           border: 'none',
           borderRadius: '50px',

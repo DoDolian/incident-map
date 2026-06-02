@@ -17,7 +17,10 @@ return new class extends Migration
             $table->string('title', 255);
             $table->text('address')->nullable(true);
             $table->text('anamnesis');
-            $table->geography(
+            $table->decimal('temperature_2m');
+          
+            //добавить температуру, влажность, ветра/почвы, тип локации, район, инфектед
+            $table->geography( 
                 'location',
                 subtype: 'point',
                 srid: Srid::WGS84->value

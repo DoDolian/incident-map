@@ -5,6 +5,7 @@ namespace App\Services;
 use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 
 class TickService
 {
@@ -13,8 +14,8 @@ class TickService
      */
     public static function getHourlyWeatherData(float $latitude, float $longitude, string $datetime): ?array
     {
-        $baseUrl = 'https://api.open-meteo.com/v1/forecast';
         $date = Carbon::parse($datetime);
+        $baseUrl = 'https://api.open-meteo.com/v1/forecast';
         $url = $baseUrl . '?' . http_build_query([
             'latitude'   => $latitude,
             'longitude'  => $longitude,
@@ -26,18 +27,19 @@ class TickService
                 'weather_code',
                 'soil_temperature_6cm',
                 'soil_moisture_3_9cm',
-                'soil_moisture_27_81cm',
+                'soil_moisture_27_81cm'
             ]),
             'timezone'   => 'auto',
         ]);
         $response = Http::get($url);
 
         if ($response->failed() || empty($response['hourly']['time'])) {
-            echo $url;
-            throw new Exception('Не удалось получить данные погоды от Open-Meteo API');
+            Log::error('Open-Meteo API failed', ['url' => $url]);
+            throw new Exception('Не удалось получить данные погоды');
         }
 
         $data = $response->json();
+        //print_r($data);
         $hourIndex = $date->hour;
 
         if (!isset($data['hourly']['time'][$hourIndex])) {
@@ -67,6 +69,20 @@ class TickService
         ];
     }
 
+    public static function calculateTickActivityFromHourlyData(?array $hourlyData, int $hour): float
+    {
+        if (!$hourlyData || !isset($hourlyData['hourly']['time'][$hour])) {
+            return 0.0;
+        }
+
+        return static::calculateTickActivity(
+            $hourlyData['hourly']['temperature_2m'][$hour] ?? 0,
+            ($hourlyData['hourly']['relative_humidity_2m'][$hour] ?? 50) / 100, // переводим % в доли
+            $hourlyData['hourly']['weather_code'][$hour] ?? 0,
+            $hourlyData['hourly']['soil_temperature_6cm'][$hour] ?? 0,
+            ($hourlyData['hourly']['soil_moisture_3_9cm'][$hour] ?? 50) / 100
+        );
+    }
     /**
      * Рассчитывает активность клещей на основе метеоданных и параметров почвы.
      *
@@ -78,18 +94,30 @@ class TickService
      *
      * @return float Активность клещей от 0 до 1
      */
-    static public function getTickRisk(float $latitude, float $longitude, string $datetime): float
+
+    static public function getTickRisk(float $latitude, float $longitude, string $startDatetime, string $endDatetime): float
     {
-        $forecast = TickService::getHourlyWeatherData($latitude, $longitude, $datetime);
-        print_r($forecast);
-        $tickActivity = static::calculateTickActivity(
-            $forecast['temperature_2m'],
-            $forecast['relative_humidity_2m'],
-            $forecast['weather_code'],
-            $forecast['soil_temperature_6cm'],
-            $forecast['soil_moisture_3_9cm']
-        );
-        return $tickActivity;
+        try {
+            $forecast = TickService::getHourlyWeatherData($latitude, $longitude, $startDatetime, $endDatetime);
+
+            // Добавьте проверку на наличие данных
+            if (!$forecast || !isset($forecast['temperature_2m'])) {
+                return 0.0;
+            }
+
+            $tickActivity = static::calculateTickActivity(
+                $forecast['temperature_2m'] ?? 0,
+                $forecast['relative_humidity_2m'] ?? 0.5,
+                $forecast['weather_code'] ?? 0,
+                $forecast['soil_temperature_6cm'] ?? 0,
+                $forecast['soil_moisture_3_9cm'] ?? 0.5
+            );
+            return $tickActivity;
+        } catch (\Exception $e) {
+            // Логируем ошибку, но возвращаем 0
+            Log::error('Tick risk calculation error: ' . $e->getMessage());
+            return 0.0;
+        }
     }
 
     static public function calculateTickActivity(
@@ -99,13 +127,13 @@ class TickService
         float $soil_temperature_6cm,
         float $soil_moisture_3_9cm
     ): float {
-        print_r([
-            $temperature_2m,
-            $relative_humidity_2m,
-            $weather_code,
-            $soil_temperature_6cm,
-            $soil_moisture_3_9cm
-        ]);
+        // print_r([
+        //     $temperature_2m,
+        //     $relative_humidity_2m,
+        //     $weather_code,
+        //     $soil_temperature_6cm,
+        //     $soil_moisture_3_9cm
+        // ]);
 
         // Фактор температуры воздуха (пороги в °C)
         $temperatureFactor = function (float $temp): float {
@@ -177,7 +205,7 @@ class TickService
         $st = $soilTempFactor($soil_temperature_6cm);
         $sm = $soilMoistureFactor($soil_moisture_3_9cm);
 
-        print_r([$t, $rh, $w, $st, $sm]);
+        // print_r([$t, $rh, $w, $st, $sm]);
 
         // Итоговая активность – произведение всех факторов
         $others =  ($rh + $w + $st + $sm) / 4;
