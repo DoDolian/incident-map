@@ -9,3 +9,230 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+/* ========================================
+   ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ДЛЯ ТЕМ
+   ======================================== */
+:root {
+    /* Светлая тема (по умолчанию) */
+    --bg-primary: #ffffff;
+    --bg-secondary: #f5f5f5;
+    --text-primary: #1a1a1a;
+    --text-secondary: #333333;
+    --border-color: #e0e0e0;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --card-bg: #ffffff;
+    --hover-bg: rgba(0, 0, 0, 0.05);
+    --input-bg: #ffffff;
+    --input-border: #d1d5db;
+    --accent-green: #2e7d32;
+    --heading-accent: #1a3a1f;
+    --info-bg: #e3f2fd;
+    --info-border: #1976d2;
+    --info-text: #0d3c6e;
+    --alert-critical-bg: #ffebee;
+    --alert-high-bg: #fff3e0;
+    --map-placeholder-bg: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    --map-placeholder-text: #2e5a34;
+}
+
+/* Темная тема */
+body.theme-dark {
+    --bg-primary: #1a1a1a;
+    --bg-secondary: #2d2d2d;
+    --text-primary: #e8e8e8;
+    --text-secondary: #cccccc;
+    --border-color: #404040;
+    --shadow-color: rgba(0, 0, 0, 0.3);
+    --card-bg: #2d2d2d;
+    --hover-bg: rgba(255, 255, 255, 0.05);
+    --input-bg: #2d2d2d;
+    --input-border: #4b4b4b;
+    --accent-green: #81c784;
+    --heading-accent: #c8e6c9;
+    --info-bg: rgba(25, 118, 210, 0.15);
+    --info-border: #64b5f6;
+    --info-text: #bbdefb;
+    --alert-critical-bg: rgba(211, 47, 47, 0.18);
+    --alert-high-bg: rgba(245, 124, 0, 0.18);
+    --map-placeholder-bg: linear-gradient(135deg, #2d3d2f, #1e2e20);
+    --map-placeholder-text: #a5d6a7;
+}
+
+/* ========================================
+   ПРИМЕНЕНИЕ ПЕРЕМЕННЫХ К BODY
+   ======================================== */
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ========================================
+   СТИЛИ ДЛЯ ОСНОВНОГО КОНТЕНТА (MAIN)
+   ======================================== */
+main {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ========================================
+   КАРТОЧКИ И БЛОКИ КОНТЕНТА
+   ======================================== */
+.content-card,
+.incident-card,
+.stat-block,
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px var(--shadow-color);
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ========================================
+   ЗАГОЛОВКИ В КОНТЕНТЕ
+   ======================================== */
+main h1,
+main h2,
+main h3,
+main h4,
+main h5,
+main h6 {
+    color: var(--text-primary);
+}
+
+/* ========================================
+   ПАРАГРАФЫ И ТЕКСТ В КОНТЕНТЕ
+   ======================================== */
+main p,
+main span,
+main li,
+main div:not(.header):not(.footer) {
+    color: var(--text-secondary);
+}
+
+/* ========================================
+   ССЫЛКИ В КОНТЕНТЕ (кроме шапки и подвала)
+   ======================================== */
+main a:not(.navLink):not(.link) {
+    color: var(--text-primary);
+    transition: color 0.3s ease;
+}
+
+main a:not(.navLink):not(.link):hover {
+    color: #eb551f;
+}
+
+/* ========================================
+   ФОРМЫ И ИНПУТЫ
+   ======================================== */
+main input,
+main textarea,
+main select {
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    border: 1px solid var(--input-border);
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+main input:focus,
+main textarea:focus,
+main select:focus {
+    outline: 2px solid #ff6b35;
+    outline-offset: 2px;
+}
+
+/* ========================================
+   ТАБЛИЦЫ
+   ======================================== */
+main table {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+main th,
+main td {
+    border-color: var(--border-color);
+    padding: 0.75rem 1rem;
+}
+
+main th {
+    background-color: var(--bg-secondary);
+}
+
+/* ========================================
+   КНОПКИ В КОНТЕНТЕ (кроме навигации)
+   ======================================== */
+main button:not(.themeToggle):not(.navLink):not(.bg-blue-500):not(.btn-theme-fixed) {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+main button:not(.themeToggle):not(.navLink):not(.bg-blue-500):not(.btn-theme-fixed):hover {
+    background-color: var(--hover-bg);
+}
+
+/* ========================================
+   СПИСКИ
+   ======================================== */
+main ul,
+main ol {
+    color: var(--text-secondary);
+}
+
+/* ========================================
+   СЕКЦИИ И КОНТЕЙНЕРЫ
+   ======================================== */
+main section,
+main article,
+main .container:not(.header .container):not(.footer .container) {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+/* ========================================
+   ДОПОЛНИТЕЛЬНЫЕ УТИЛИТЫ ДЛЯ ТЕМ
+   ======================================== */
+/* Класс для блоков, которые должны менять фон */
+.bg-theme-primary {
+    background-color: var(--bg-primary);
+}
+
+.bg-theme-secondary {
+    background-color: var(--bg-secondary);
+}
+
+.text-theme-primary {
+    color: var(--text-primary);
+}
+
+.text-theme-secondary {
+    color: var(--text-secondary);
+}
+
+.border-theme {
+    border-color: var(--border-color);
+}
+
+.shadow-theme {
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+/* Подвал всегда сохраняет свой фирменный зелёный цвет */
+footer {
+    background: linear-gradient(135deg, #315f3c 0%, #315f3cbe  100%) !important;
+    color: #e8f5e9 !important;
+}
+
+/* ========================================
+   АНИМАЦИЯ ПРИ ПЕРЕКЛЮЧЕНИИ ТЕМЫ
+   ======================================== */
+.theme-transition * {
+    transition: background-color 0.3s ease, 
+                color 0.3s ease, 
+                border-color 0.3s ease, 
+                box-shadow 0.3s ease;
+}

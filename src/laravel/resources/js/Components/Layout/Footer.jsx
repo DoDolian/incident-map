@@ -1,8 +1,21 @@
 import styles from './Footer.module.css';
-import { Link } from '@inertiajs/react';
+import { Link, router, usePage } from '@inertiajs/react';
 
-export default function Footer() {
+export default function Footer({ onOpenStaffRegister }) {
     const currentYear = new Date().getFullYear();
+    const { auth } = usePage().props;
+    const user = auth?.user;
+    const isStaff = user?.is_medical_staff || user?.is_admin;
+
+    const handleLogout = (e) => {
+        e.preventDefault();
+        router.post('/logout');
+    };
+
+    const handleOpenRegister = (e) => {
+        e.preventDefault();
+        onOpenStaffRegister?.();
+    };
 
     return (
         <footer className={styles.footer}>
@@ -12,7 +25,7 @@ export default function Footer() {
                     <div className={styles.column}>
                         <h4 className={styles.columnTitle}>Информация</h4>
                         <ul className={styles.linksList}>
-                            <li><Link href="/about" className={styles.link}>О проекте</Link></li>
+                            <li><Link href="/#about" className={styles.link}>О проекте</Link></li>
                             <li><Link href="/privacy" className={styles.link}>Политика<br /> конфиденциальности</Link></li>
                         </ul>
                     </div>
@@ -25,11 +38,29 @@ export default function Footer() {
                             />
                             <h3 className={styles.logoText}>Клещам.net</h3>
                         </div>
-                        <p className={styles.helpme}>
-                            Актуальная информация о распространении клещей и мерах предосторожности
-                        </p>
+                        <Link href="/protection#precautions" className={styles.helpmeLink}>
+                            Актуальная информация о мерах предосторожности
+                        </Link>
+                        {isStaff ? (
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className={styles.authAction}
+                            >
+                                Выйти ({user.name})
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={handleOpenRegister}
+                                className={styles.authAction}
+                            >
+                                Из мед. организации? Войти
+                            </button>
+                        )}
+
                     </div>
-                     <div className={styles.column}>
+                    <div className={styles.column}>
                         <h4 className={styles.columnTitleContacts}>Контакты</h4>
                         <ul className={styles.contactsList}>
                             <li>
@@ -44,23 +75,10 @@ export default function Footer() {
                                 </svg>
                                 <a href="mailto:info@klesham.net">info@klesham.net</a>
                             </li>
-                            {/* <div style={{ display: 'flex', flexDirection: 'row', gap: '1rem' }}>
-                                <a href="#" className={styles.socialLink} aria-label="Telegram">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.11-.05-.16-.06-.05-.15-.03-.22-.02-.09.01-1.53.97-4.31 2.85-.41.28-.78.42-1.11.41-.37-.01-1.07-.21-1.6-.38-.65-.21-1.17-.32-1.12-.68.03-.19.28-.38.77-.58 2.96-1.29 4.93-2.14 5.9-2.55 2.81-1.19 3.39-1.4 3.77-1.4.08 0 .27.02.39.12.1.08.13.19.14.33-.01.08-.05.47-.09.76z" />
-                                    </svg>
-                                </a>
-                                <a href="#" className={styles.socialLink} aria-label="VK">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.85 14.5c-.17.27-.5.38-.87.38-.44 0-1.08-.16-2.42-1.08-.38-.26-.77-.58-1.08-.85-.23-.2-.31-.27-.46-.27-.15 0-.23.07-.31.27-.08.2-.23.69-.27 1.08-.04.31-.19.46-.42.46-.27 0-.73-.12-1.96-.88-1.31-.85-2.35-2.12-2.73-2.58-.31-.38-.73-1.04-.85-1.27-.12-.23-.08-.42.08-.58.15-.15.35-.27.46-.38.12-.12.23-.27.31-.42.08-.15.12-.31.12-.46 0-.15-.04-.31-.12-.42-.08-.12-.19-.27-.31-.42-.12-.15-.19-.31-.23-.46-.04-.15 0-.31.08-.42.08-.12.19-.23.35-.35.15-.12.31-.19.46-.23.15-.04.27-.04.35-.04.12 0 .23.04.31.12.08.08.15.19.19.31.04.12.12.27.19.42.08.15.19.31.31.46.12.15.23.27.35.35.12.08.23.12.31.12.12 0 .23-.08.31-.27.08-.19.12-.46.12-.85 0-.46-.08-.77-.15-.96-.08-.19-.19-.31-.31-.38-.12-.08-.15-.12-.12-.15.08-.08.31-.15.65-.23.42-.08.96-.12 1.58-.12.54 0 .81.08.96.23.15.15.23.38.27.69.04.31.04.69.04 1.08 0 .19.04.38.08.58.04.19.12.38.19.54.08.15.15.27.23.35.08.08.12.12.15.12.08 0 .15-.04.23-.12.08-.08.15-.19.23-.35.08-.15.12-.31.12-.46 0-.15-.04-.31-.08-.46-.04-.15-.08-.31-.08-.46 0-.15.04-.31.12-.42.08-.12.15-.23.23-.31.08-.08.12-.12.12-.15.04-.04.12-.08.19-.12.08-.04.19-.08.31-.08.12 0 .23.04.35.12.12.08.19.19.23.31.04.12.08.27.08.46 0 .19-.04.42-.08.65-.04.23-.08.42-.08.54 0 .12.04.19.08.23.04.04.12.04.19 0 .08-.04.15-.12.23-.23.08-.12.15-.27.19-.46.04-.19.08-.38.08-.58 0-.19 0-.38-.04-.54-.04-.15-.08-.27-.12-.35-.04-.08-.04-.15 0-.19.04-.04.12-.08.23-.12.12-.04.27-.08.42-.08.38 0 .69.12.92.35.23.23.35.54.42.92.08.38.12.85.12 1.42 0 .42-.04.77-.08 1.04-.04.27-.12.46-.23.58z" />
-                                    </svg>
-                                </a>
-                            </div> */}
                         </ul>
                     </div>
                 </div>
 
-                {/* Нижняя полоса с копирайтом */}
                 <div className={styles.bottom}>
                     <p>© {currentYear} Клещам.net. Все права защищены.</p>
                 </div>

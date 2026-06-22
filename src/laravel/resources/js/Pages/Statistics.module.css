@@ -1,0 +1,687 @@
+/* ===== ОСНОВНЫЕ СТИЛИ ===== */
+.pageContainer {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 1.5rem 3rem;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text-primary);
+}
+
+/* ===== ЗАГОЛОВОК ===== */
+.pageHeader {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.pageTitle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--heading-accent, #1a3a1f);
+    margin: 0 0 0.3rem 0;
+    letter-spacing: -0.5px;
+}
+
+.pageTitleIcon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.pageSubtitle {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.archiveBadge {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    opacity: 0.85;
+}
+
+.statsOverview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    align-items: stretch;
+}
+
+.overviewCard {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    box-shadow: 0 1px 4px var(--shadow-color);
+    border: 1px solid var(--border-color);
+}
+
+.overviewValue {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent-green, #2e7d32);
+}
+
+.overviewLabel {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.overviewLink {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #2e7d32, #43a047);
+    color: white;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 1rem;
+    transition: transform 0.2s ease;
+}
+
+.overviewLink:hover {
+    transform: translateY(-2px);
+}
+
+.emptyState {
+    text-align: center;
+    padding: 3rem 1.5rem;
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 2px 12px var(--shadow-color);
+    border: 1px solid var(--border-color);
+}
+
+.emptyState span {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+.emptyState h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+}
+
+.emptyState p {
+    color: var(--text-secondary);
+    margin: 0.5rem 0;
+}
+
+.emptyCode {
+    display: inline-block;
+    background: var(--bg-secondary);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+}
+
+.emptyHint {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    opacity: 0.85;
+}
+
+.emptyHint code {
+    background: var(--bg-secondary);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--text-primary);
+}
+
+/* ===== ФИЛЬТР ДАТЫ ===== */
+.dateFilter {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: var(--card-bg);
+    padding: 0.8rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px var(--shadow-color);
+    margin-bottom: 1.8rem;
+    border: 1px solid var(--border-color);
+}
+
+.dateLabel {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.dateButtons {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.dateButton {
+    padding: 0.4rem 1.2rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    border-radius: 100px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    color: var(--text-secondary);
+}
+
+.dateButton:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-green, #2e7d32);
+    color: var(--text-primary);
+}
+
+.dateButtonActive {
+    background: var(--accent-green, #2e7d32);
+    border-color: var(--accent-green, #2e7d32);
+    color: white;
+}
+
+.dateButtonActive:hover {
+    background: #1b5e20;
+    border-color: #1b5e20;
+    color: white;
+}
+
+.calendarPicker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.calendarLabel {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.calendarInput {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--input-border);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    background: var(--input-bg);
+    color: var(--text-primary);
+}
+
+/* ===== НЕДЕЛЬНЫЙ ПРОГНОЗ ===== */
+.weekOutlookSection {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.8rem;
+    box-shadow: 0 2px 12px var(--shadow-color);
+    border: 1px solid var(--border-color);
+}
+
+.weekOutlookTitle {
+    margin: 0 0 1rem 0;
+    font-size: 1.1rem;
+    color: var(--text-primary);
+}
+
+.weekOutlookChart {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+    min-height: 180px;
+    padding: 0.5rem 0;
+}
+
+.weekDayColumn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.weekBarTrack {
+    width: 100%;
+    height: 120px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: var(--bg-secondary);
+    border-radius: 8px 8px 4px 4px;
+    padding: 0 4px;
+}
+
+.weekBarFill {
+    width: 70%;
+    min-height: 4px;
+    border-radius: 4px 4px 0 0;
+    transition: height 0.3s ease;
+}
+
+.weekBarToday {
+    opacity: 1;
+}
+
+.weekBarForecast {
+    opacity: 0.85;
+}
+
+.weekDayLabel {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.2;
+}
+
+.weekDayRisk {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.weekDayWeather {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    opacity: 0.8;
+}
+
+.weekOutlookHint {
+    margin: 0.8rem 0 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    opacity: 0.85;
+}
+
+/* ===== ДИАГРАММЫ ===== */
+.chartsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.chartCard {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 1.5rem 1.5rem 1.8rem;
+    box-shadow: 0 2px 12px var(--shadow-color);
+    border: 1px solid var(--border-color);
+}
+
+.chartTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.chartTitleIcon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.chartHeader {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.chartToggle {
+    display: flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+}
+
+.toggleButton {
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    border-radius: 100px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    color: var(--text-secondary);
+}
+
+.toggleButton:hover {
+    background: var(--hover-bg);
+    border-color: var(--accent-green, #2e7d32);
+    color: var(--text-primary);
+}
+
+.toggleButtonActive {
+    background: var(--accent-green, #2e7d32);
+    border-color: var(--accent-green, #2e7d32);
+    color: white;
+}
+
+.toggleButtonActive:hover {
+    background: #1b5e20;
+    border-color: #1b5e20;
+    color: white;
+}
+
+.chartEmpty {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    text-align: center;
+    padding: 1.5rem 0;
+    margin: 0;
+}
+
+.chartBars {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.chartBarWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.chartBarLabel {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+}
+
+.chartBarName {
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.chartBarValue {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.chartBarTrack {
+    width: 100%;
+    height: 8px;
+    background: var(--bg-secondary);
+    border-radius: 100px;
+    overflow: hidden;
+}
+
+.chartBarFill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 0.6s ease;
+}
+
+.chartBarMeta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    margin-top: 0.1rem;
+}
+
+.chartBarLevel {
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+/* ===== ТАБЛИЦА ===== */
+.tableSection {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px var(--shadow-color);
+    border: 1px solid var(--border-color);
+}
+
+.tableHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.tableTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.tableTitleIcon {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.tableWrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.statisticsTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.statisticsTable thead th {
+    text-align: left;
+    padding: 0.8rem 0.8rem 0.8rem 0;
+    border-bottom: 2px solid var(--border-color);
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.2s ease;
+}
+
+.statisticsTable thead th:hover {
+    color: var(--text-primary);
+}
+
+.statisticsTable tbody td {
+    padding: 0.6rem 0.8rem 0.6rem 0;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.tableRow {
+    transition: background 0.2s ease;
+}
+
+.tableRow:hover {
+    background: var(--bg-secondary);
+}
+
+.tableDistrict {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.districtDot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-green, #2e7d32);
+    flex-shrink: 0;
+}
+
+.tableRisk {
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.endemicYes {
+    color: #c62828;
+    font-weight: 600;
+}
+
+.endemicNo {
+    color: var(--accent-green, #2e7d32);
+    font-weight: 600;
+}
+
+.levelBadge {
+    padding: 0.15rem 0.6rem;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.levelCritical {
+    background: #d32f2f;
+    color: white;
+}
+
+.levelHigh {
+    background: #f57c00;
+    color: white;
+}
+
+.levelModerate {
+    background: #fdd835;
+    color: #333;
+}
+
+.levelLow {
+    background: #43a047;
+    color: white;
+}
+
+/* ===== ПОДВАЛ ТАБЛИЦЫ ===== */
+.tableFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    margin-top: 0.8rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.tableUpdate {
+    color: var(--text-secondary);
+    opacity: 0.85;
+}
+
+/* ===== АДАПТИВНОСТЬ ===== */
+@media (max-width: 1024px) {
+    .pageContainer {
+        padding: 1.25rem 1rem 2rem;
+    }
+
+    .pageTitle {
+        font-size: 1.9rem;
+    }
+
+    .chartsGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 992px) {
+    .chartsGrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .pageContainer {
+        padding: 1rem;
+    }
+
+    .pageTitle {
+        font-size: 1.6rem;
+    }
+
+    .tableHeader {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .dateFilter {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    .calendarPicker {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .calendarInput {
+        flex: 1;
+    }
+
+    .weekOutlookChart {
+        gap: 0.3rem;
+    }
+
+    .weekDayLabel {
+        font-size: 0.65rem;
+    }
+
+    .dateButtons {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .statisticsTable {
+        font-size: 0.8rem;
+    }
+
+    .statisticsTable thead th,
+    .statisticsTable tbody td {
+        padding: 0.4rem 0.4rem 0.4rem 0;
+    }
+
+    .tableFooter {
+        flex-direction: column;
+        gap: 0.3rem;
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .statisticsTable thead th:nth-child(3),
+    .statisticsTable thead th:nth-child(4),
+    .statisticsTable tbody td:nth-child(3),
+    .statisticsTable tbody td:nth-child(4) {
+        display: none;
+    }
+}

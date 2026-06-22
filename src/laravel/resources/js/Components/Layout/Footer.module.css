@@ -1,8 +1,10 @@
 .footer {
-    background: linear-gradient(135deg, #315f3c 0%, #315f3cbe 100%);
+    background: linear-gradient(135deg, #315f3c 0%, #315f3cbe  100%);
     color: #e8f5e9;
     margin-top: auto;
-    font-family: 'Segoe UI', Verdana, Tahoma, Geneva, ;
+
+    font-family: 'Segoe UI';
+
 }
 
 .container {
@@ -14,8 +16,14 @@
 .grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 9rem;
+    gap: 3rem;
     margin-bottom: 1.1rem;
+}
+
+@media (max-width: 1024px) {
+    .grid {
+        gap: 2rem;
+    }
 }
 
 /* Колонка с логотипом */
@@ -50,12 +58,48 @@
     letter-spacing: 1.1px;
 }
 
+.helpmeLink {
+    font-size: 1rem;
+    line-height: 1.5;
+    opacity: 0.90;
+    margin: 0;
+    text-align: center;
+    color: #e8f5e9;
+    text-decoration: underline;
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.helpmeLink:hover {
+    opacity: 1;
+    color: #ff6b35;
+}
+
 .helpme {
     font-size: 1rem;
     line-height: 1.5;
     opacity: 0.90;
     margin: 0;
     text-align: center;
+}
+
+.authAction {
+    font-size: 1rem;
+    line-height: 1.5;
+    opacity: 0.90;
+    margin: 0;
+    text-align: center;
+    background: none;
+    border: none;
+    color: #e8f5e9;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    font-family: inherit;
+}
+
+.authAction:hover {
+    opacity: 1;
+    color: #ff6b35;
 }
 
 .footer {
@@ -224,7 +268,7 @@
 /* Адаптивность */
 @media (max-width: 768px) {
     .container {
-        padding: 2rem 1rem 1rem;
+        padding: 1.5rem 1rem 0.75rem;
     }
 
     .grid {
@@ -241,21 +285,44 @@
         transform: translateX(-50%);
     }
 
-    .socialLinks {
+    .contactsList li {
         justify-content: center;
     }
 
+    .columnTitle,
+    .columnTitleContacts {
+        font-size: 1.05rem;
+    }
+
+    .link,
+    .helpme,
+    .helpmeLink,
+    .authAction,
     .contactsList li {
-        justify-content: center;
+        font-size: 0.9rem;
+    }
+
+    .bottom {
+        font-size: 0.8rem;
     }
 }
 
 @media (max-width: 480px) {
+    .container {
+        padding: 1.25rem 0.75rem 0.5rem;
+    }
+
     .grid {
         grid-template-columns: 1fr;
+        gap: 1.25rem;
     }
 
     .logoText {
         font-size: 1.2rem;
+    }
+
+    .columnTitle,
+    .columnTitleContacts {
+        font-size: 1rem;
     }
 }

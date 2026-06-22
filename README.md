@@ -95,7 +95,45 @@ docker compose exec node_service npm install
 
 ## Эксплуатация
 
-Открыть <http://localhost:8080/> в браузере.
+| URL | Назначение |
+|-----|------------|
+| http://localhost:8080 | HTTP (напрямую PHP) |
+| https://localhost:8089 | HTTPS через nginx (рекомендуется после установки CA) |
+| http://localhost:8081 | phpMyAdmin |
+
+HTTPS и установка локального CA: [docs/HTTPS.md](docs/HTTPS.md).
+
+```sh
+docker compose up -d nginx_service
+```
+
+```sh
+docker compose up -d nginx_service
+```
+
+Для автоматического расчёта рисков, архива и прогноза должны работать **три** PHP-контейнера:
+
+| Контейнер | Сервис | Назначение |
+|-----------|--------|------------|
+| `project-php` | `php_service` | HTTP (`artisan serve`) |
+| `project-queue` | `queue_worker_service` | Очередь Redis (`queue:work`) |
+| `project-scheduler` | `scheduler_service` | Планировщик (`schedule:work`) |
+
+Проверка:
+
+```sh
+docker compose ps
+docker compose ps scheduler_service
+curl -s http://localhost:8080/api/v1/health | head
+```
+
+Если `scheduler_stale: true` в `/api/v1/health` — лог `risk_calculation.log` не обновлялся более 25 ч; проверьте `scheduler_service` (контейнер `project-scheduler`).
+
+## Разработка
+
+Подробное руководство: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) — artisan-команды, порядок после деплоя, scheduler, env.
+
+HTTP API: [docs/api.md](docs/api.md) — эндпоинты `/api/v1/*`.
 
 ## Останов
 

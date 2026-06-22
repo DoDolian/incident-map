@@ -3,132 +3,87 @@
 namespace App\Services;
 
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class TickRiskForecastService
 {
     public static function getForecast(float $lat, float $lon, int $days = 7): array
     {
-        $now = Carbon::now();
-        $promises = [];
-        
-        // 1. Формируем все URL для запросов
-        for ($i = 0; $i < $days; $i++) {
-            $date = $now->copy()->addDays($i);
-            $startDate = $date->format('Y-m-d');
-            $endDate = $date->format('Y-m-d');
-            
-            $url = 'https://api.open-meteo.com/v1/forecast?' . http_build_query([
-                'latitude'   => $lat,
-                'longitude'  => $lon,
-                'start_date' => $startDate,
-                'end_date'   => $endDate,
-                'hourly'     => implode(',', [
-                    'temperature_2m',
-                    'relative_humidity_2m',
-                    'weather_code',
-                    'soil_temperature_6cm',
-                    'soil_moisture_3_9cm'
-                ]),
-                'timezone'   => 'auto',
-            ]);
-            
-            // Создаём асинхронный запрос
-            $promises[$i] = Http::async()
-                ->timeout(30)
-                ->retry(2, 500)
-                ->get($url);
+        $daysData = WeatherService::fetchForecastDays($lat, $lon, $days);
+
+        if (empty($daysData)) {
+            return self::emptyForecastRange($days);
         }
-        
-        // 2. Ждём выполнения всех запросов
-        $responses = [];
-        foreach ($promises as $i => $promise) {
-            try {
-                $responses[$i] = $promise->wait();
-            } catch (\Exception $e) {
-                Log::error("Не получилось вывести данные {$i}: " . $e->getMessage());
-                $responses[$i] = null;
-            }
-        }
-        
-        // 3. Обрабатываем результаты
+
         $forecast = [];
-        for ($i = 0; $i < $days; $i++) {
-            $date = $now->copy()->addDays($i);
-            $response = $responses[$i] ?? null;
-            
-            // Если запрос не удался или нет данных
-            if (!$response || $response->failed() || empty($response->json()['hourly']['time'])) {
-                $forecast[] = self::emptyForecast($date);
-                continue;
-            }
-            
-            $data = $response->json();
-            $forecast[] = self::processDayData($date, $data);
+
+        foreach (array_slice($daysData, 0, $days) as $day) {
+            $forecast[] = self::processDayData($day);
         }
-        
+
+        while (count($forecast) < $days) {
+            $forecast[] = self::emptyForecast(Carbon::now()->addDays(count($forecast)));
+        }
+
         return $forecast;
     }
-    
-    /**
-     * Создать пустой прогноз (все риски = 0)
-     */
+
+    private static function emptyForecastRange(int $days): array
+    {
+        $forecast = [];
+        for ($i = 0; $i < $days; $i++) {
+            $forecast[] = self::emptyForecast(Carbon::now()->addDays($i));
+        }
+
+        return $forecast;
+    }
+
     private static function emptyForecast(Carbon $date): array
     {
         $risks = [];
         for ($hour = 0; $hour <= 23; $hour++) {
             $risks[] = ['hour' => $hour, 'risk' => 0];
         }
-        
+
         return [
             'date' => $date->format('Y-m-d'),
             'day_name' => $date->translatedFormat('l'),
             'risks' => $risks,
-            'max_risk' => 0
+            'max_risk' => 0,
         ];
     }
-    
-    /**
-     * Обработать данные за один день
-     */
-    private static function processDayData(Carbon $date, array $data): array
+
+    private static function processDayData(array $day): array
     {
         $risks = [];
-        
+        $maxRisk = 0;
+        $date = Carbon::parse($day['date']);
+
         for ($hour = 0; $hour <= 23; $hour++) {
-            // Проверяем, есть ли данные для этого часа
-            if (!isset($data['hourly']['time'][$hour])) {
+            $h = $day['hours'][$hour] ?? null;
+
+            if (! $h) {
                 $risks[] = ['hour' => $hour, 'risk' => 0];
                 continue;
             }
-            
-            // Рассчитываем риск для часа
-            $temperature = $data['hourly']['temperature_2m'][$hour] ?? 0;
-            $humidity = ($data['hourly']['relative_humidity_2m'][$hour] ?? 50) / 100;
-            $weatherCode = $data['hourly']['weather_code'][$hour] ?? 0;
-            $soilTemp = $data['hourly']['soil_temperature_6cm'][$hour] ?? 0;
-            $soilMoisture = ($data['hourly']['soil_moisture_3_9cm'][$hour] ?? 50) / 100;
-            
+
             $risk = TickService::calculateTickActivity(
-                $temperature,
-                $humidity,
-                $weatherCode,
-                $soilTemp,
-                $soilMoisture
+                $h['temperature'],
+                $h['humidity'],
+                $h['weather_code'],
+                $h['soil_temp'],
+                $h['soil_moisture']
             );
-            
-            $risks[] = [
-                'hour' => $hour,
-                'risk' => round($risk * 100, 0)
-            ];
+
+            $riskPct = round($risk * 100, 0);
+            $risks[] = ['hour' => $hour, 'risk' => $riskPct];
+            $maxRisk = max($maxRisk, $riskPct);
         }
-        
+
         return [
-            'date' => $date->format('Y-m-d'),
-            'day_name' => $date->translatedFormat('l'),
+            'date' => $day['date'],
+            'day_name' => $day['day_name'] ?? $date->translatedFormat('l'),
             'risks' => $risks,
-            'max_risk' => max(array_column($risks, 'risk'))
+            'max_risk' => $maxRisk,
         ];
     }
 }

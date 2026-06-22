@@ -14,59 +14,7 @@ class TickService
      */
     public static function getHourlyWeatherData(float $latitude, float $longitude, string $datetime): ?array
     {
-        $date = Carbon::parse($datetime);
-        $baseUrl = 'https://api.open-meteo.com/v1/forecast';
-        $url = $baseUrl . '?' . http_build_query([
-            'latitude'   => $latitude,
-            'longitude'  => $longitude,
-            'start_date' => $date->format('Y-m-d'),
-            'end_date'   => $date->format('Y-m-d'),
-            'hourly'     => join(',', [
-                'temperature_2m',
-                'relative_humidity_2m',
-                'weather_code',
-                'soil_temperature_6cm',
-                'soil_moisture_3_9cm',
-                'soil_moisture_27_81cm'
-            ]),
-            'timezone'   => 'auto',
-        ]);
-        $response = Http::get($url);
-
-        if ($response->failed() || empty($response['hourly']['time'])) {
-            Log::error('Open-Meteo API failed', ['url' => $url]);
-            throw new Exception('Не удалось получить данные погоды');
-        }
-
-        $data = $response->json();
-        //print_r($data);
-        $hourIndex = $date->hour;
-
-        if (!isset($data['hourly']['time'][$hourIndex])) {
-            throw new Exception("Данные для часа {$hourIndex} не найдены");
-        }
-
-        // Конвертируем влажность из процентов в доли (0.0–1.0)
-        $relativeHumidity = isset($data['hourly']['relative_humidity_2m'][$hourIndex])
-            ? $data['hourly']['relative_humidity_2m'][$hourIndex]
-            : null;
-
-        // Конвертируем влажность почвы из процентов в доли (0.0–1.0)
-        $soilMoisture = isset($data['hourly']['soil_moisture_3_9cm'][$hourIndex])
-            ? $data['hourly']['soil_moisture_3_9cm'][$hourIndex]
-            : null;
-
-        return [
-            'datetime'               => $data['hourly']['time'][$hourIndex],
-            'temperature_2m'         => $data['hourly']['temperature_2m'][$hourIndex] ?? null,
-            'relative_humidity_2m'   => $relativeHumidity,
-            'weather_code'           => $data['hourly']['weather_code'][$hourIndex] ?? null,
-            'soil_temperature_6cm'   => $data['hourly']['soil_temperature_6cm'][$hourIndex] ?? null,
-            'soil_moisture_3_9cm'    => $soilMoisture,
-            'soil_moisture_27_81cm'   => $data['hourly']['soil_moisture_27_81cm'][$hourIndex] ?? null,
-
-
-        ];
+        return WeatherService::fetchHourlyWeatherData($latitude, $longitude, $datetime);
     }
 
     public static function calculateTickActivityFromHourlyData(?array $hourlyData, int $hour): float
@@ -77,10 +25,10 @@ class TickService
 
         return static::calculateTickActivity(
             $hourlyData['hourly']['temperature_2m'][$hour] ?? 0,
-            ($hourlyData['hourly']['relative_humidity_2m'][$hour] ?? 50) / 100, // переводим % в доли
+            $hourlyData['hourly']['relative_humidity_2m'][$hour] ?? 50,
             $hourlyData['hourly']['weather_code'][$hour] ?? 0,
             $hourlyData['hourly']['soil_temperature_6cm'][$hour] ?? 0,
-            ($hourlyData['hourly']['soil_moisture_3_9cm'][$hour] ?? 50) / 100
+            $hourlyData['hourly']['soil_moisture_3_9cm'][$hour] ?? 0.5
         );
     }
     /**
@@ -98,16 +46,15 @@ class TickService
     static public function getTickRisk(float $latitude, float $longitude, string $startDatetime, string $endDatetime): float
     {
         try {
-            $forecast = TickService::getHourlyWeatherData($latitude, $longitude, $startDatetime, $endDatetime);
+            $forecast = static::getHourlyWeatherData($latitude, $longitude, $startDatetime);
 
-            // Добавьте проверку на наличие данных
-            if (!$forecast || !isset($forecast['temperature_2m'])) {
+            if (! $forecast || ! isset($forecast['temperature_2m'])) {
                 return 0.0;
             }
 
             $tickActivity = static::calculateTickActivity(
                 $forecast['temperature_2m'] ?? 0,
-                $forecast['relative_humidity_2m'] ?? 0.5,
+                $forecast['relative_humidity_2m'] ?? 50,
                 $forecast['weather_code'] ?? 0,
                 $forecast['soil_temperature_6cm'] ?? 0,
                 $forecast['soil_moisture_3_9cm'] ?? 0.5

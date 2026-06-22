@@ -1,0 +1,79 @@
+.riskMapContainer {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  background: #f0f0f0;
+}
+
+.controls {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.controlButton {
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.controlButton:hover {
+  background: #fff;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+  transform: translateY(-1px);
+}
+
+.statsPanel {
+  position: absolute;
+  bottom: 30px;
+  right: 30px;
+  z-index: 1000;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 14px 18px;
+  border-radius: 10px;
+  box-shadow: 0 2px 15px rgba(0,0,0,0.15);
+  min-width: 180px;
+  font-family: system-ui, sans-serif;
+}
+
+.statsPanel h4 {
+  margin: 0 0 10px 0;
+  font-size: 15px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 8px;
+}
+
+.statsRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+  font-size: 13px;
+}
+
+.highRisk {
+  color: #f44336;
+  font-weight: 600;
+}
+
+.criticalRisk {
+  color: #d32f2f;
+  font-weight: 700;
+}
+
+.updateDate {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 11px;
+  color: #999;
+  border-top: 1px solid #eee;
+  padding-top: 6px;
+}

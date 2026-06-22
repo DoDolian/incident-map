@@ -7,6 +7,8 @@
     z-index: 1100;
     box-shadow: 0 2px 15px rgba(0, 0, 0, 0.498);
     overflow: hidden;
+    font-family: 'Segoe UI';
+
 }
 
 /* Левый треугольник */
@@ -35,34 +37,25 @@
     pointer-events: none;
 }
 
-body {
-    font-family: 'Segoe UI';
-    margin: 0;
-    padding: 0;
-}
-
 .container {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 0 2rem;
+    padding: 0 1.5rem;
     display: flex;
-    justify-content: center;
-    gap: 26rem;
+    justify-content: space-between;
+    gap: 2rem;
     align-items: center;
     flex-wrap: wrap;
+    position: relative;
+    z-index: 2;
 }
-
-/* .sep {
-    font-size: 38px;
-    color: #234f208e;
-    padding-bottom: 5px;
-} */
 
 .logoSection {
     display: flex;
     align-items: center;
     gap: 1rem;
     flex-shrink: 0;
+    padding-left: 100px
 }
 
 .logoLink {
@@ -76,8 +69,8 @@ body {
 }
 
 .icon {
-    width: 60px;
-    height: 60px;
+    width: 52px;
+    height: 52px;
     border-radius: 70%;
     object-fit: cover;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
@@ -91,27 +84,42 @@ body {
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
     cursor: default;
     letter-spacing: 0.3px;
 }
 
+.titleLink {
+    text-decoration: none;
+}
+
 .nav {
     display: flex;
-    gap: 2rem;
+    gap: 1.25rem;
     align-items: center;
+    flex-wrap: wrap;
 }
 
 .navLink {
     color: white;
     text-decoration: none;
-    font-size: 26px;
+    font-size: 24px;
     padding: 0.5rem 1rem;
     border-radius: 15px;
     transition: all 0.3s ease;
     position: relative;
     font-weight: 600;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.navLinkFaq {
+    font-size: 22px !important;
+    line-height: 1.2;
+    text-align: center;
+    padding: 0.35rem 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .navLink:hover {
@@ -119,143 +127,150 @@ body {
     transform: translateY(-2px);
 }
 
-/* Активная ссылка (опционально) */
 .navLink:active {
     transform: translateY(0);
 }
 
-/* ========== ПЛАНШЕТЫ (768px - 1024px) ========== */
+.themeToggle {
+    background: rgba(255, 255, 255, 0.1);
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.themeToggle:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.08);
+}
+
+.themeToggle img {
+    width: 36px;
+    height: 36px;
+}
+/*-----Ноутбуки (1024px)-----*/
 @media (max-width: 1024px) {
     .container {
-        gap: 6rem;
+        padding: 0 1rem;
+        gap: 1rem;
     }
 
-    .navLink {
-        font-size: 22px;
-        letter-spacing: 0.1px;
+    .icon {
+        width: 44px;
+        height: 44px;
     }
 
     .title {
+        font-size: 1.15rem;
+    }
+
+    .navLink {
         font-size: 18px;
+        padding: 0.4rem 0.65rem;
+    }
+    .logoSection {
+        padding-left: 40px
+    }
+
+    .navLinkFaq {
+        font-size: 16px !important;
+    }
+    .themeToggle {
+        width: 42px;
+        height: 42px
+    }
+
+    .themeToggle img {
+        width: 32px;
+        height: 32px;
+    }
+
+    .header::before,
+    .header::after {
+        width: 100px;
+    }
+}
+
+/*-----Планшеты (850px)-----*/
+@media (max-width: 850px) {
+    .nav {
+        gap: 0.5rem;
+    }
+
+    .navLink {
+        font-size: 0.85rem;
+        padding: 0.35rem 0.55rem;
+        letter-spacing: 0.2px;
+    }
+
+    .navLinkFaq {
+        font-size: 0.85rem !important;
+    }
+
+    .title {
+        font-size: 1rem;
+    }
+
+    .header::before,
+    .header::after {
+        width: 80px;
+    }
+}
+
+@media (max-width: 550px) {
+    .container {
+        padding: 0 0.5rem;
+        gap: 0.5rem;
     }
 
     .icon {
         width: 36px;
         height: 36px;
     }
-}
-
-/* ========== МАЛЕНЬКИЕ ПЛАНШЕТЫ (768px) ========== */
-@media (max-width: 850px) {
-    .container {
-        gap: 3rem;
-        /* flex-direction: column; Вертикальное расположение */
-    }
-
-    /* .logoSection {
-       
-         justify-content: center; Центрируем логотип при вертикальном расположении 
-        width: 100%;
-    } 
-    */
-
-    .nav {
-        justify-content: center;
-        gap: 2px;
-    }
-
-    .navLink {
-        font-size: 15px;
-        letter-spacing: 0.1px;
-    }
 
     .title {
-        font-size: 13px;
-    }
-
-    .icon {
-        width: 40px;
-        height: 40px;
-    }
-
-    /* Левый треугольник */
-    .header::before {
-        width: 80px;
-    }
-
-    /* Правый треугольник */
-    .header::after {
-        width: 80px;
-    }
-
-    /* Скрываем декоративные треугольники*/
-    /* .header::before,
-    .header::after {
-        display: none;
-    } */
-}
-
-/* ========== ТЕЛЕФОНЫ (до 550px) ========== */
-@media (max-width: 550px) {
-    .header {
-        padding: 0.3rem 0;
-    }
-
-    .container {
-        padding: 0.1rem 0.1rem;
-        gap: 0.1rem;
-        justify-content: space-between;
-    }
-
-
-    .icon {
-        width: 32px;
-        height: 32px;
-        margin-left: 10px;
-    }
-
-    .title {
-        display: none;
+        font-size: 0.9rem;
     }
 
     .nav {
-        margin-top: 1px;
-        gap: 0.4rem;
+        gap: 0.35rem;
     }
 
     .navLink {
-        font-size: 15px;
-        padding: 0.1rem 0.6rem;
-        letter-spacing: 0.5px;
+        font-size: 0.78rem;
+        padding: 0.25rem 0.45rem;
+    }
+
+    .themeToggle {
+        width: 36px;
+        height: 36px;
+    }
+
+    .themeToggle img {
+        width: 26px;
+        height: 26px;
     }
 
     .header::before,
     .header::after {
         display: none;
     }
-
 }
 
-/* ========== ОЧЕНЬ УЗКИЕ ТЕЛЕФОНЫ (до 400px) ========== */
 @media (max-width: 400px) {
-    .title {
-        font-size: 12px;
+    .navLink {
+        font-size: 0.72rem;
+        padding: 0.2rem 0.35rem;
     }
 
     .icon {
-        width: 28px;
-        height: 28px;
-    }
-
-
-
-    .navLink {
-        font-size: 13px;
-        padding: 0.2rem 0.6rem;
-        letter-spacing: 0.5px;
-    }
-
-    .nav {
-        gap: 0.3rem;
+        width: 32px;
+        height: 32px;
     }
 }

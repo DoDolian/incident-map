@@ -3,7 +3,62 @@
     display: flex;
     flex-direction: column;
 }
+
 .main {
     flex: 1;
     padding: 2rem;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    min-width: 0;
+}
+
+.main > * {
+    max-width: 1400px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.mainFullBleed {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.mainFullBleed > * {
+    max-width: none;
+    margin: 0;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+}
+
+/* Ноутбук */
+@media (max-width: 1280px) {
+    .main {
+        padding: 1.75rem 1.5rem;
+    }
+}
+
+/* Планшет */
+@media (max-width: 1024px) {
+    .main {
+        padding: 1.25rem 1rem;
+    }
+}
+
+/* Телефон */
+@media (max-width: 768px) {
+    .main {
+        padding: 1rem 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .main {
+        padding: 0.75rem 0.5rem;
+    }
 }

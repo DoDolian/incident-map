@@ -26,5 +26,3 @@ RUN chown www:www /srv/
 USER www
 
 ENV PATH="/home/www/.composer/vendor/bin:${PATH}"
-
-RUN composer global require laravel/installer --no-cache

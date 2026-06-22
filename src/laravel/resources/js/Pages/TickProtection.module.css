@@ -1,0 +1,774 @@
+/* ========================================
+   ОСНОВНОЙ КОНТЕЙНЕР
+   ======================================== */
+.pageContainer {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    font-family: 'Segoe UI';
+}
+
+/* ========================================
+   ЗАГОЛОВОК СТРАНИЦЫ
+   ======================================== */
+.pageHeader {
+    text-align: center;
+    padding: 2rem 0 3rem;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 2rem;
+}
+
+.pageTitle {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.025em;
+}
+
+.pageSubtitle {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto 1rem;
+}
+
+.pageBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--bg-secondary);
+    padding: 0.5rem 1.5rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
+}
+
+.pageBadgeIcon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* ========================================
+   АККОРДЕОН
+   ======================================== */
+.accordionContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 3rem;
+}
+
+.accordionItem {
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--card-bg);
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px var(--shadow-color);
+}
+
+.accordionItem:hover {
+    box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+.accordionHeader {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-secondary);
+    border: none;
+    cursor: pointer;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    text-align: left;
+    user-select: none;
+}
+
+.accordionHeader:hover {
+    background: var(--hover-bg);
+}
+
+.accordionHeader:focus {
+    outline: 2px solid #ff6b35;
+    outline-offset: -2px;
+}
+
+.accordionTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 1;
+    font-size: 1.125rem;
+}
+
+.accordionTitleIcon {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.accordionIcon {
+    font-size: 1.5rem;
+    font-weight: 300;
+    color: var(--text-secondary);
+    transition: transform 0.3s ease;
+    margin-left: 1rem;
+    flex-shrink: 0;
+}
+
+.accordionIconOpen {
+    transform: rotate(0deg);
+}
+
+.accordionContent {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.accordionContentOpen {
+    max-height: 10000px;
+    transition: max-height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.accordionBody {
+    padding: 1.5rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+}
+
+/* ========================================
+   ОБЩИЕ СТИЛИ ДЛЯ КОНТЕНТА
+   ======================================== */
+.accordionBody h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.accordionBody h4 {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.accordionBody p {
+    margin-bottom: 0.75rem;
+}
+
+.accordionBody ul,
+.accordionBody ol {
+    padding-left: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.accordionBody li {
+    margin-bottom: 0.4rem;
+}
+
+.accordionBody strong {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+/* ========================================
+   ВОПРОСЫ
+   ======================================== */
+.questionBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.question {
+    padding: 1rem 1.25rem;
+    border-left: 4px solid #9BC9FF;
+    background: var(--bg-secondary);
+    border-radius: 0.5rem;
+}
+
+.question h4 {
+    margin-top: 0;
+    color: #1E81CE;
+}
+
+.question p:last-child {
+    margin-bottom: 0;
+}
+
+.question ul {
+    margin-top: 0.5rem;
+}
+
+/* ========================================
+   МЕРЫ ПРЕДОСТОРОЖНОСТИ
+   ======================================== */
+.precautionsBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.precautionsSection {
+    padding: 0.25rem 0;
+}
+
+.precautionsSection:not(:last-child) {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1.5rem;
+}
+
+/* Сетка масел */
+.oilGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.oilCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    text-align: center;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    color: var(--text-primary);
+}
+
+.oilCard:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px var(--shadow-color);
+    border-color: #ff6b35;
+}
+
+.oilEmoji {
+    font-size: 1.75rem;
+    margin-bottom: 0.25rem;
+}
+
+/* Таблица */
+.tableWrapper {
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+
+.precautionsTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    min-width: 480px;
+}
+
+.precautionsTable th {
+    background: var(--bg-secondary);
+    font-weight: 600;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.precautionsTable td {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+.precautionsTable tr:hover td {
+    background: var(--hover-bg);
+}
+
+/* Экипировка */
+.equipmentList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.equipmentItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: var(--bg-secondary);
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+}
+
+.equipmentItem > span {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.equipmentItem div {
+    flex: 1;
+}
+
+.equipmentItem strong {
+    display: block;
+    color: var(--text-primary);
+    margin-bottom: 0.125rem;
+}
+
+.equipmentItem p {
+    margin: 0;
+    font-size: 0.9375rem;
+}
+
+/* ========================================
+   АЛГОРИТМ
+   ======================================== */
+.algorithmBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.stepsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.step {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg-secondary);
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+}
+
+.stepNumber {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    height: 2.5rem;
+    background: #46a5eef8;
+    color: white;
+    font-weight: 700;
+    font-size: 1.125rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.stepContent {
+    flex: 1;
+}
+
+.stepContent h4 {
+    margin-top: 0;
+    margin-bottom: 0.25rem;
+}
+
+.stepContent p {
+    margin: 0;
+}
+
+.stepContent .tipBox {
+    margin-top: 0.5rem;
+    font-size: 0.9375rem;
+}
+
+/* ========================================
+   БОЛЕЗНИ
+   ======================================== */
+.diseasesBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.diseaseCard {
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    background: var(--card-bg);
+}
+
+.diseaseHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.diseaseIcon {
+    font-size: 1.5rem;
+}
+
+.diseaseHeader h3 {
+    margin: 0;
+    flex: 1;
+    font-size: 1.125rem;
+}
+
+.diseaseBadge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.badgeDanger {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.badgeWarning {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.diseaseContent {
+    padding: 1.25rem;
+}
+
+.diseaseDetail {
+    margin-top: 1rem;
+}
+
+.diseaseDetail h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.diseaseDetail ul {
+    margin-top: 0.25rem;
+}
+
+/* ========================================
+   ПРИВИВКИ
+   ======================================== */
+.vaccinationBlock {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.vaccinationSection {
+    padding: 0.25rem 0;
+}
+
+.vaccinationSection:not(:last-child) {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1.5rem;
+}
+
+.vaccinationHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.vaccinationHeader span {
+    font-size: 1.75rem;
+}
+
+.vaccinationHeader h3 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.vaccinationDetail {
+    margin-top: 1rem;
+}
+
+.vaccinationDetail h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.vaccineList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.5rem 0;
+}
+
+.vaccineTag {
+    background: var(--bg-secondary);
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.smallNote {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    opacity: 0.8;
+    font-style: italic;
+    margin-top: 0.25rem;
+}
+
+/* Защита животных */
+.petProtectionGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin: 0.5rem 0;
+}
+
+.petProtectionItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--bg-secondary);
+    border-radius: 0.5rem;
+    border: 1px solid var(--border-color);
+}
+
+.petProtectionItem > span {
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.petProtectionItem div {
+    flex: 1;
+}
+
+.petProtectionItem strong {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+}
+
+.petProtectionItem p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+}
+
+/* ========================================
+   ОБЩИЕ КОМПОНЕНТЫ
+   ======================================== */
+.tipBox {
+    padding: 0.75rem 1rem;
+    background: #fef3c7;
+    border-left: 4px solid #f59e0b;
+    border-radius: 0.375rem;
+    color: #92400e;
+    margin: 0.5rem 0;
+    font-size: 0.95rem;
+}
+
+.tipBox strong {
+    color: #78350f;
+}
+
+.alertBox {
+    padding: 0.75rem 1rem;
+    background: #fee2e2;
+    border-left: 4px solid #ef4444;
+    border-radius: 0.375rem;
+    color: #991b1b;
+    margin: 0.5rem 0;
+    font-size: 0.95rem;
+}
+
+.alertBox strong {
+    color: #7f1d1d;
+}
+
+.alertBox ol {
+    margin: 0.25rem 0;
+    padding-left: 1.25rem;
+}
+
+.alertBox ol li {
+    margin-bottom: 0.25rem;
+}
+
+.infoBox {
+    padding: 1rem 1.25rem;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    margin-top: 1rem;
+}
+
+.infoBox h4 {
+    margin-top: 0;
+    color: var(--text-primary);
+}
+
+.infoBox ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.25rem;
+}
+
+.infoBox li {
+    margin-bottom: 0.25rem;
+    font-size: 0.9375rem;
+}
+
+/* ========================================
+   АДАПТИВНОСТЬ
+   ======================================== */
+@media (max-width: 768px) {
+    .pageTitle {
+        font-size: 1.75rem;
+    }
+
+    .pageSubtitle {
+        font-size: 1rem;
+    }
+
+    .pageBadge {
+        font-size: 0.75rem;
+        padding: 0.375rem 1rem;
+    }
+
+    .accordionHeader {
+        padding: 1rem;
+        font-size: 1rem;
+    }
+
+    .accordionBody {
+        padding: 1rem;
+    }
+
+    .accordionTitle {
+        font-size: 1rem;
+    }
+
+    .oilGrid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    }
+
+    .oilCard {
+        padding: 0.5rem;
+        font-size: 0.875rem;
+    }
+
+    .oilEmoji {
+        font-size: 1.5rem;
+    }
+
+    .petProtectionGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .equipmentItem {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .step {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .stepNumber {
+        align-self: center;
+    }
+
+    .diseaseHeader {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+    }
+
+    .diseaseBadge {
+        align-self: flex-start;
+    }
+
+    .vaccineList {
+        flex-direction: column;
+    }
+
+    .vaccineTag {
+        display: inline-block;
+        width: fit-content;
+    }
+
+    .tableWrapper {
+        font-size: 0.8125rem;
+    }
+
+    .precautionsTable {
+        min-width: 320px;
+    }
+
+    .precautionsTable th,
+    .precautionsTable td {
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .pageContainer {
+        padding: 0 0.5rem;
+    }
+
+    .pageHeader {
+        padding: 1rem 0 2rem;
+    }
+
+    .pageTitle {
+        font-size: 1.5rem;
+    }
+
+    .accordionHeader {
+        padding: 0.75rem;
+        font-size: 0.9375rem;
+    }
+
+    .accordionBody {
+        padding: 0.75rem;
+        font-size: 0.9375rem;
+    }
+
+    .accordionIcon {
+        font-size: 1.25rem;
+    }
+
+    .question {
+        padding: 0.75rem 1rem;
+    }
+
+    .step {
+        padding: 0.75rem 1rem;
+    }
+
+    .stepNumber {
+        min-width: 2rem;
+        height: 2rem;
+        font-size: 1rem;
+    }
+}
